@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center px-4">
+  <div class="w-full max-w-md">
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center gap-2 text-2xl font-bold"><span class="text-brand-blue">Conseilux</span> <span class="text-brand-orange">Admin</span></div>
+      <p class="text-gray-600">Connexion administrateur</p>
+    </div>
+    <form method="POST" class="rounded-2xl border bg-white p-6 space-y-4">
+      {{ form.hidden_tag() }}
+      <div>
+        {{ form.email.label(class='block text-sm font-medium text-gray-700') }}
+        {{ form.email(class='mt-1 w-full rounded-lg border-gray-300') }}
+      </div>
+      <div>
+        {{ form.password.label(class='block text-sm font-medium text-gray-700') }}
+        {{ form.password(class='mt-1 w-full rounded-lg border-gray-300') }}
+      </div>
+      <label class="inline-flex items-center gap-2 text-sm text-gray-600">{{ form.remember() }} Se souvenir de moi</label>
+      {{ form.submit(class='w-full px-4 py-2 rounded-lg bg-brand-blue text-white', value='Se connecter') }}
+    </form>
+  </div>
+</div>
+{% endblock %}

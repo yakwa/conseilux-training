@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-10">
+  <h1 class="text-2xl font-bold mb-4">{{ 'Modifier' if lesson else 'Nouvelle' }} Leçon</h1>
+  <a href="{{ url_for('admin.module_lessons', module_id=module.id) }}" class="text-sm text-blue-600 hover:underline mb-4 inline-block">← Retour aux leçons</a>
+  
+  <form method="POST" enctype="multipart/form-data" class="rounded-xl border bg-white p-6 space-y-4">
+    {{ form.hidden_tag() }}
+    
+    <div>
+      {{ form.title.label(class='block text-sm font-medium mb-1') }}
+      {{ form.title(class='w-full rounded border-gray-300 px-3 py-2') }}
+      {% if form.title.errors %}
+        <p class="text-red-600 text-sm mt-1">{{ form.title.errors[0] }}</p>
+      {% endif %}
+    </div>
+    
+    <div>
+      {{ form.content.label(class='block text-sm font-medium mb-1') }}
+      {{ form.content(class='w-full rounded border-gray-300 px-3 py-2', rows=6) }}
+    </div>
+    
+    <div>
+      {{ form.video_file.label(class='block text-sm font-medium mb-1') }}
+      {{ form.video_file(class='w-full') }}
+      {% if lesson and lesson.video_file %}
+        <p class="text-sm text-gray-600 mt-1">Vidéo actuelle: {{ lesson.video_file }}</p>
+      {% endif %}
+      {% if form.video_file.errors %}
+        <p class="text-red-600 text-sm mt-1">{{ form.video_file.errors[0] }}</p>
+      {% endif %}
+    </div>
+    
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        {{ form.duration.label(class='block text-sm font-medium mb-1') }}
+        {{ form.duration(class='w-full rounded border-gray-300 px-3 py-2') }}
+      </div>
+      
+      <div>
+        {{ form.order.label(class='block text-sm font-medium mb-1') }}
+        {{ form.order(class='w-full rounded border-gray-300 px-3 py-2') }}
+        {% if form.order.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.order.errors[0] }}</p>
+        {% endif %}
+      </div>
+    </div>
+    
+    <div>
+      <label class="inline-flex items-center gap-2">
+        {{ form.is_free() }}
+        <span class="text-sm">Aperçu gratuit</span>
+      </label>
+    </div>
+    
+    {{ form.submit(class='px-4 py-2 rounded bg-brand-blue text-white hover:bg-blue-700') }}
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-7xl px-2 sm:px-4 lg:px-8 py-4 sm:py-6">
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-6">
+    <!-- Main Content Area -->
+    <div class="lg:col-span-3 order-2 lg:order-1">
+      <!-- Video Player -->
+      <div class="aspect-video bg-black rounded-xl overflow-hidden">
+        {% if current_lesson and current_lesson.video_file %}
+          <video class="w-full h-full" controls controlsList="nodownload">
+            <source src="{{ url_for('static', filename=current_lesson.video_file) }}" type="video/mp4">
+            Votre navigateur ne supporte pas la lecture de vidéos.
+          </video>
+        {% else %}
+          <div class="flex items-center justify-center h-full text-white px-4 text-center">
+            <p>Aucune vidéo disponible pour cette leçon</p>
+          </div>
+        {% endif %}
+      </div>
+      
+      <!-- Tabs Navigation -->
+      {% if current_lesson %}
+      <div class="mt-4 bg-white rounded-xl border overflow-hidden">
+        <div class="border-b overflow-x-auto">
+          <div class="flex min-w-max">
+            <button onclick="showTab('overview')" class="tab-btn px-4 sm:px-6 py-3 text-sm sm:text-base font-medium border-b-2 border-brand-blue text-brand-blue" data-tab="overview">
+              📝 Aperçu
+            </button>
+            {% if current_lesson.documents %}
+            <button onclick="showTab('documents')" class="tab-btn px-4 sm:px-6 py-3 text-sm sm:text-base font-medium border-b-2 border-transparent text-gray-600 hover:text-gray-900" data-tab="documents">
+              📄 Documents ({{ current_lesson.documents|length }})
+            </button>
+            {% endif %}
+            {% if current_lesson.quizzes %}
+            <button onclick="showTab('quizzes')" class="tab-btn px-4 sm:px-6 py-3 text-sm sm:text-base font-medium border-b-2 border-transparent text-gray-600 hover:text-gray-900" data-tab="quizzes">
+              ✅ Quiz ({{ current_lesson.quizzes|length }})
+            </button>
+            {% endif %}
+          </div>
+        </div>
+        
+        <!-- Tab Content -->
+        <div class="p-4 sm:p-6">
+          <!-- Overview Tab -->
+          <div id="overview-tab" class="tab-content">
+            <h1 class="text-xl sm:text-2xl font-bold mb-4">{{ current_lesson.title }}</h1>
+            {% if current_lesson.content %}
+            <div class="text-gray-700 prose max-w-none">
+              {{ current_lesson.content|safe }}
+            </div>
+            {% else %}
+            <p class="text-gray-500">Aucune description disponible.</p>
+            {% endif %}
+          </div>
+          
+          <!-- Documents Tab -->
+          {% if current_lesson.documents %}
+          <div id="documents-tab" class="tab-content hidden">
+            <h2 class="text-xl sm:text-2xl font-bold mb-4">Documents</h2>
+            <div class="space-y-3">
+              {% for doc in current_lesson.documents|sort(attribute='order') %}
+              <div class="border rounded-lg p-4 hover:bg-gray-50">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex-1">
+                    <h3 class="font-medium text-base sm:text-lg">{{ doc.title }}</h3>
+                    {% if doc.description %}
+                    <p class="text-sm text-gray-600 mt-1">{{ doc.description }}</p>
+                    {% endif %}
+                    <div class="flex flex-wrap gap-2 mt-2 text-xs sm:text-sm text-gray-500">
+                      <span class="uppercase">{{ doc.file_type }}</span>
+                      <span>•</span>
+                      <span>{{ "%.1f"|format(doc.file_size / 1024 / 1024) }} MB</span>
+                    </div>
+                  </div>
+                  <a href="{{ url_for('static', filename=doc.file_path) }}" download 
+                     class="w-full sm:w-auto px-4 py-2 bg-brand-blue text-white rounded-lg hover:bg-blue-700 text-center text-sm sm:text-base">
+                    📥 Télécharger
+                  </a>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+          
+          <!-- Quizzes Tab -->
+          {% if current_lesson.quizzes %}
+          <div id="quizzes-tab" class="tab-content hidden">
+            <h2 class="text-xl sm:text-2xl font-bold mb-4">Quiz</h2>
+            <div class="space-y-4">
+              {% for quiz in current_lesson.quizzes|sort(attribute='order') %}
+              <div class="border rounded-lg p-4 sm:p-6 hover:bg-gray-50">
+                <h3 class="font-bold text-base sm:text-lg mb-2">{{ quiz.title }}</h3>
+                {% if quiz.description %}
+                <p class="text-sm text-gray-600 mb-3">{{ quiz.description }}</p>
+                {% endif %}
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="text-xs sm:text-sm text-gray-600">
+                    <span>{{ quiz.questions|length }} question(s)</span>
+                    <span class="mx-2">•</span>
+                    <span>Score requis: {{ quiz.passing_score }}%</span>
+                  </div>
+                  <a href="{{ url_for('courses.take_quiz', quiz_id=quiz.id) }}" 
+                     class="w-full sm:w-auto px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-center text-sm sm:text-base">
+                    Commencer le quiz
+                  </a>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    
+    <!-- Course Sidebar -->
+    <div class="lg:col-span-1 order-1 lg:order-2">
+      <div class="bg-white rounded-xl border p-3 sm:p-4 sticky top-20">
+        <h2 class="font-bold text-base sm:text-lg mb-3 sm:mb-4">{{ course.title }}</h2>
+        <div class="space-y-2 max-h-[60vh] lg:max-h-[70vh] overflow-y-auto">
+          {% for module in course.modules|sort(attribute='order') %}
+          <div class="border rounded-lg overflow-hidden">
+            <div class="bg-gray-50 px-3 py-2 font-medium text-xs sm:text-sm">
+              {{ module.title }}
+            </div>
+            <div class="divide-y">
+              {% for lesson in module.lessons|sort(attribute='order') %}
+              <a href="{{ url_for('courses.player', course_id=course.id, lesson_id=lesson.id) }}" 
+                 class="block px-3 py-2 text-xs sm:text-sm hover:bg-gray-50 {% if current_lesson and lesson.id == current_lesson.id %}bg-blue-50 text-blue-600 font-medium{% endif %}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="truncate">{{ lesson.title }}</span>
+                  {% if lesson.duration %}
+                  <span class="text-xs text-gray-500 whitespace-nowrap">{{ lesson.duration }}min</span>
+                  {% endif %}
+                </div>
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(tabName) {
+  // Hide all tabs
+  document.querySelectorAll('.tab-content').forEach(tab => {
+    tab.classList.add('hidden');
+  });
+  
+  // Remove active state from all buttons
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.remove('border-brand-blue', 'text-brand-blue');
+    btn.classList.add('border-transparent', 'text-gray-600');
+  });
+  
+  // Show selected tab
+  document.getElementById(tabName + '-tab').classList.remove('hidden');
+  
+  // Add active state to clicked button
+  const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+  activeBtn.classList.add('border-brand-blue', 'text-brand-blue');
+  activeBtn.classList.remove('border-transparent', 'text-gray-600');
+}
+</script>
+{% endblock %}

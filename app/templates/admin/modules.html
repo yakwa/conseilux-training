@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-6xl px-4 py-10">
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-bold">Modules - {{ course.title }}</h1>
+      <a href="{{ url_for('admin.courses') }}" class="text-sm text-blue-600 hover:underline">← Retour aux cours</a>
+    </div>
+    <a href="{{ url_for('admin.new_module', course_id=course.id) }}" class="px-4 py-2 rounded bg-brand-blue text-white hover:bg-blue-700">
+      Nouveau Module
+    </a>
+  </div>
+  
+  <div class="bg-white rounded-xl border overflow-hidden">
+    {% if modules %}
+    <table class="w-full">
+      <thead class="bg-gray-50 border-b">
+        <tr>
+          <th class="px-4 py-3 text-left text-sm font-medium">Ordre</th>
+          <th class="px-4 py-3 text-left text-sm font-medium">Titre</th>
+          <th class="px-4 py-3 text-left text-sm font-medium">Leçons</th>
+          <th class="px-4 py-3 text-right text-sm font-medium">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {% for module in modules %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 text-sm">{{ module.order }}</td>
+          <td class="px-4 py-3 text-sm font-medium">{{ module.title }}</td>
+          <td class="px-4 py-3 text-sm">
+            <a href="{{ url_for('admin.module_lessons', module_id=module.id) }}" class="text-blue-600 hover:underline">
+              {{ module.lessons|length }} leçon(s)
+            </a>
+          </td>
+          <td class="px-4 py-3 text-sm text-right space-x-2">
+            <a href="{{ url_for('admin.edit_module', module_id=module.id) }}" class="text-blue-600 hover:underline">Modifier</a>
+            <form method="POST" action="{{ url_for('admin.delete_module', module_id=module.id) }}" class="inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce module ?');">
+              <button type="submit" class="text-red-600 hover:underline">Supprimer</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center text-gray-500">
+      Aucun module trouvé. Créez-en un pour commencer.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

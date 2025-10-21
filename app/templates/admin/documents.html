@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-6xl px-4 py-6 sm:py-10">
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold">Documents - {{ lesson.title }}</h1>
+      <a href="{{ url_for('admin.module_lessons', module_id=lesson.module_id) }}" class="text-sm text-blue-600 hover:underline">← Retour aux leçons</a>
+    </div>
+    <a href="{{ url_for('admin.new_document', lesson_id=lesson.id) }}" class="w-full sm:w-auto px-4 py-2 rounded bg-brand-blue text-white hover:bg-blue-700 text-center">
+      Nouveau Document
+    </a>
+  </div>
+  
+  <div class="bg-white rounded-xl border overflow-x-auto">
+    {% if documents %}
+    <table class="w-full min-w-[600px]">
+      <thead class="bg-gray-50 border-b">
+        <tr>
+          <th class="px-4 py-3 text-left text-sm font-medium">Ordre</th>
+          <th class="px-4 py-3 text-left text-sm font-medium">Titre</th>
+          <th class="px-4 py-3 text-left text-sm font-medium">Type</th>
+          <th class="px-4 py-3 text-left text-sm font-medium">Taille</th>
+          <th class="px-4 py-3 text-right text-sm font-medium">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {% for doc in documents %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 text-sm">{{ doc.order }}</td>
+          <td class="px-4 py-3 text-sm font-medium">{{ doc.title }}</td>
+          <td class="px-4 py-3 text-sm uppercase">{{ doc.file_type }}</td>
+          <td class="px-4 py-3 text-sm">{{ "%.1f"|format(doc.file_size / 1024 / 1024) }} MB</td>
+          <td class="px-4 py-3 text-sm text-right space-x-2">
+            <a href="{{ url_for('static', filename=doc.file_path) }}" target="_blank" class="text-green-600 hover:underline">Télécharger</a>
+            <a href="{{ url_for('admin.edit_document', document_id=doc.id) }}" class="text-blue-600 hover:underline">Modifier</a>
+            <form method="POST" action="{{ url_for('admin.delete_document_route', document_id=doc.id) }}" class="inline" onsubmit="return confirm('Supprimer ce document ?');">
+              <button type="submit" class="text-red-600 hover:underline">Supprimer</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center text-gray-500">
+      Aucun document. Ajoutez-en un pour commencer.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

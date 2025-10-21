@@ -1,0 +1,36 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+  <div class="flex items-center justify-between mb-4">
+    <h1 class="text-2xl font-bold">Cours</h1>
+    <a href="{{ url_for('admin.new_course') }}" class="px-4 py-2 rounded-lg bg-brand-blue text-white">Nouveau cours</a>
+  </div>
+  <div class="overflow-x-auto rounded-xl border bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-4 py-2 text-left">Titre</th>
+          <th class="px-4 py-2 text-left">Catégorie</th>
+          <th class="px-4 py-2 text-left">Prix</th>
+          <th class="px-4 py-2 text-left">Publié</th>
+          <th class="px-4 py-2"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+        <tr class="border-t">
+          <td class="px-4 py-2">{{ c.title }}</td>
+          <td class="px-4 py-2">{{ c.category.name }}</td>
+          <td class="px-4 py-2">{{ 'Gratuit' if c.price == 0 else ('%.2f €' % c.price) }}</td>
+          <td class="px-4 py-2">{{ 'Oui' if c.is_published else 'Non' }}</td>
+          <td class="px-4 py-2 text-right space-x-2">
+            <a class="px-3 py-1 rounded border text-blue-600 hover:bg-blue-50" href="{{ url_for('admin.course_modules', course_id=c.id) }}">Modules</a>
+            <a class="px-3 py-1 rounded border hover:bg-gray-50" href="{{ url_for('admin.edit_course', course_id=c.id) }}">Modifier</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

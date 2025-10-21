@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+  <h1 class="text-3xl font-bold mb-6">Mon apprentissage</h1>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for e in enrollments %}
+      <a href="{{ url_for('courses.player', course_id=e.course.id) }}" class="rounded-xl border bg-white hover:shadow p-3 flex flex-col">
+        <div class="aspect-video rounded-lg overflow-hidden bg-gray-100">
+          {% if e.course.image_url %}
+            <img src="{{ url_for('static', filename=e.course.image_url) }}" class="w-full h-full object-cover" />
+          {% endif %}
+        </div>
+        <div class="mt-3">
+          <h3 class="font-semibold line-clamp-2">{{ e.course.title }}</h3>
+          <p class="text-sm text-gray-500">Inscrit le {{ e.enrolled_at.strftime('%d/%m/%Y') }}</p>
+        </div>
+      </a>
+    {% else %}
+      <p class="text-gray-500">Vous n'êtes inscrit à aucun cours.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

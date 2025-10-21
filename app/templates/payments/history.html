@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-6xl px-4 py-6 sm:py-10">
+  <h1 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Historique des Paiements</h1>
+  
+  {% if payments %}
+  <div class="bg-white rounded-xl border overflow-hidden">
+    <!-- Desktop view -->
+    <div class="hidden md:block overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50 border-b">
+          <tr>
+            <th class="px-4 py-3 text-left text-sm font-medium">Transaction</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">Cours</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">Montant</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">Méthode</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">Date</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">Statut</th>
+            <th class="px-4 py-3 text-right text-sm font-medium">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          {% for payment in payments %}
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm font-mono">{{ payment.transaction_id[:16] }}...</td>
+            <td class="px-4 py-3 text-sm">{{ payment.course.title }}</td>
+            <td class="px-4 py-3 text-sm font-bold">{{ "%.2f"|format(payment.amount) }} $</td>
+            <td class="px-4 py-3 text-sm">
+              {{ 'Mobile Money' if payment.payment_method == 'mobile_money' else 'Carte' }}
+            </td>
+            <td class="px-4 py-3 text-sm">{{ payment.created_at.strftime('%d/%m/%Y') }}</td>
+            <td class="px-4 py-3 text-sm">
+              <span class="px-2 py-1 rounded text-xs font-medium
+                           {% if payment.status == 'completed' %}bg-green-100 text-green-800
+                           {% elif payment.status == 'pending' %}bg-yellow-100 text-yellow-800
+                           {% else %}bg-red-100 text-red-800{% endif %}">
+                {{ payment.status|upper }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-sm text-right">
+              <a href="{{ url_for('payments.payment_status', payment_id=payment.id) }}" 
+                 class="text-brand-blue hover:underline">
+                Détails
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile view -->
+    <div class="md:hidden divide-y">
+      {% for payment in payments %}
+      <div class="p-4">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex-1">
+            <h3 class="font-medium text-sm mb-1">{{ payment.course.title }}</h3>
+            <p class="text-xs text-gray-600 font-mono">{{ payment.transaction_id[:16] }}...</p>
+          </div>
+          <span class="px-2 py-1 rounded text-xs font-medium ml-2
+                       {% if payment.status == 'completed' %}bg-green-100 text-green-800
+                       {% elif payment.status == 'pending' %}bg-yellow-100 text-yellow-800
+                       {% else %}bg-red-100 text-red-800{% endif %}">
+            {{ payment.status|upper }}
+          </span>
+        </div>
+        <div class="flex justify-between items-center text-sm">
+          <div>
+            <span class="font-bold">{{ "%.2f"|format(payment.amount) }} $</span>
+            <span class="text-gray-600 mx-2">•</span>
+            <span class="text-gray-600">{{ payment.created_at.strftime('%d/%m/%Y') }}</span>
+          </div>
+          <a href="{{ url_for('payments.payment_status', payment_id=payment.id) }}" 
+             class="text-brand-blue text-sm hover:underline">
+            Détails →
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="bg-white rounded-xl border p-8 sm:p-12 text-center">
+    <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+      <svg class="w-8 h-8 sm:w-10 sm:h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+      </svg>
+    </div>
+    <h2 class="text-xl font-bold mb-2">Aucun paiement</h2>
+    <p class="text-gray-600 mb-6">Vous n'avez effectué aucun paiement pour le moment</p>
+    <a href="{{ url_for('main.courses') }}" 
+       class="inline-block px-6 py-3 bg-brand-blue text-white rounded-lg hover:bg-blue-700">
+      Parcourir les cours
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

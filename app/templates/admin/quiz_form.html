@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-6 sm:py-10">
+  <h1 class="text-xl sm:text-2xl font-bold mb-4">{{ 'Modifier' if quiz else 'Nouveau' }} Quiz</h1>
+  <a href="{{ url_for('admin.lesson_quizzes', lesson_id=lesson.id) }}" class="text-sm text-blue-600 hover:underline mb-4 inline-block">← Retour aux quiz</a>
+  
+  <form method="POST" class="rounded-xl border bg-white p-4 sm:p-6 space-y-4">
+    {{ form.hidden_tag() }}
+    
+    <div>
+      {{ form.title.label(class='block text-sm font-medium mb-1') }}
+      {{ form.title(class='w-full rounded border-gray-300 px-3 py-2') }}
+      {% if form.title.errors %}
+        <p class="text-red-600 text-sm mt-1">{{ form.title.errors[0] }}</p>
+      {% endif %}
+    </div>
+    
+    <div>
+      {{ form.description.label(class='block text-sm font-medium mb-1') }}
+      {{ form.description(class='w-full rounded border-gray-300 px-3 py-2', rows=4) }}
+    </div>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        {{ form.passing_score.label(class='block text-sm font-medium mb-1') }}
+        {{ form.passing_score(class='w-full rounded border-gray-300 px-3 py-2') }}
+        {% if form.passing_score.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.passing_score.errors[0] }}</p>
+        {% endif %}
+      </div>
+      
+      <div>
+        {{ form.order.label(class='block text-sm font-medium mb-1') }}
+        {{ form.order(class='w-full rounded border-gray-300 px-3 py-2') }}
+        {% if form.order.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.order.errors[0] }}</p>
+        {% endif %}
+      </div>
+    </div>
+    
+    {{ form.submit(class='w-full sm:w-auto px-4 py-2 rounded bg-brand-blue text-white hover:bg-blue-700') }}
+  </form>
+</div>
+{% endblock %}

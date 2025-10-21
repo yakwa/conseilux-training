@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-6xl px-4 py-10">
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-bold">Leçons - {{ module.title }}</h1>
+      <a href="{{ url_for('admin.course_modules', course_id=module.course_id) }}" class="text-sm text-blue-600 hover:underline">← Retour aux modules</a>
+    </div>
+    <a href="{{ url_for('admin.new_lesson', module_id=module.id) }}" class="px-4 py-2 rounded bg-brand-blue text-white hover:bg-blue-700">
+      Nouvelle Leçon
+    </a>
+  </div>
+  
+  <div class="bg-white rounded-xl border overflow-hidden">
+    {% if lessons %}
+    <table class="w-full">
+      <thead class="bg-gray-50 border-b">
+        <tr>
+          <th class="px-4 py-3 text-left text-sm font-medium">Ordre</th>
+          <th class="px-4 py-3 text-left text-sm font-medium">Titre</th>
+          <th class="px-4 py-3 text-left text-sm font-medium">Durée</th>
+          <th class="px-4 py-3 text-left text-sm font-medium">Vidéo</th>
+          <th class="px-4 py-3 text-right text-sm font-medium">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {% for lesson in lessons %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 text-sm">{{ lesson.order }}</td>
+          <td class="px-4 py-3 text-sm font-medium">{{ lesson.title }}</td>
+          <td class="px-4 py-3 text-sm">{{ lesson.duration if lesson.duration else '-' }} min</td>
+          <td class="px-4 py-3 text-sm">
+            {% if lesson.video_file %}
+              <span class="text-green-600">✓ Vidéo uploadée</span>
+            {% else %}
+              <span class="text-gray-400">Pas de vidéo</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3 text-sm text-right space-x-2">
+            <a href="{{ url_for('admin.lesson_documents', lesson_id=lesson.id) }}" class="text-purple-600 hover:underline">Documents</a>
+            <a href="{{ url_for('admin.lesson_quizzes', lesson_id=lesson.id) }}" class="text-green-600 hover:underline">Quiz</a>
+            <a href="{{ url_for('admin.edit_lesson', lesson_id=lesson.id) }}" class="text-blue-600 hover:underline">Modifier</a>
+            <form method="POST" action="{{ url_for('admin.delete_lesson', lesson_id=lesson.id) }}" class="inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette leçon ?');">
+              <button type="submit" class="text-red-600 hover:underline">Supprimer</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center text-gray-500">
+      Aucune leçon trouvée. Créez-en une pour commencer.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

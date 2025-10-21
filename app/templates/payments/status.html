@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-6 sm:py-10">
+  <div class="bg-white rounded-xl border p-6 sm:p-8 text-center">
+    {% if payment.status == 'completed' %}
+    <!-- Paiement réussi -->
+    <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 sm:mb-6 bg-green-100 rounded-full flex items-center justify-center">
+      <svg class="w-10 h-10 sm:w-12 sm:h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+      </svg>
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-bold text-green-600 mb-2">Paiement Réussi!</h1>
+    <p class="text-gray-600 mb-6 sm:mb-8 text-sm sm:text-base">Votre paiement a été traité avec succès</p>
+    
+    {% elif payment.status == 'pending' %}
+    <!-- En attente -->
+    <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 sm:mb-6 bg-yellow-100 rounded-full flex items-center justify-center">
+      <svg class="w-10 h-10 sm:w-12 sm:h-12 text-yellow-600 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+      </svg>
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-bold text-yellow-600 mb-2">En Attente...</h1>
+    <p class="text-gray-600 mb-6 sm:mb-8 text-sm sm:text-base">Votre paiement est en cours de traitement</p>
+    
+    {% else %}
+    <!-- Échec -->
+    <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 sm:mb-6 bg-red-100 rounded-full flex items-center justify-center">
+      <svg class="w-10 h-10 sm:w-12 sm:h-12 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+      </svg>
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-bold text-red-600 mb-2">Paiement Échoué</h1>
+    <p class="text-gray-600 mb-6 sm:mb-8 text-sm sm:text-base">Le paiement n'a pas pu être traité</p>
+    {% endif %}
+
+    <!-- Détails du paiement -->
+    <div class="bg-gray-50 rounded-lg p-4 sm:p-6 mb-6 sm:mb-8 text-left">
+      <h2 class="font-bold mb-4 text-base sm:text-lg">Détails du paiement</h2>
+      <div class="space-y-3 text-sm sm:text-base">
+        <div class="flex justify-between">
+          <span class="text-gray-600">Transaction ID:</span>
+          <span class="font-mono font-medium">{{ payment.transaction_id }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Montant:</span>
+          <span class="font-bold">{{ "%.2f"|format(payment.amount) }} {{ payment.currency }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Méthode:</span>
+          <span>{{ 'Mobile Money' if payment.payment_method == 'mobile_money' else 'Carte Bancaire' }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Téléphone:</span>
+          <span>{{ payment.phone_number }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Date:</span>
+          <span>{{ payment.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Statut:</span>
+          <span class="px-2 py-1 rounded text-xs font-medium
+                       {% if payment.status == 'completed' %}bg-green-100 text-green-800
+                       {% elif payment.status == 'pending' %}bg-yellow-100 text-yellow-800
+                       {% else %}bg-red-100 text-red-800{% endif %}">
+            {{ payment.status|upper }}
+          </span>
+        </div>
+        {% if payment.error_message %}
+        <div class="pt-3 border-t">
+          <span class="text-gray-600 block mb-1">Message d'erreur:</span>
+          <span class="text-red-600 text-sm">{{ payment.error_message }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-col sm:flex-row gap-3">
+      {% if payment.status == 'completed' %}
+      <a href="{{ url_for('courses.player', course_id=payment.course_id) }}" 
+         class="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
+        Accéder au cours
+      </a>
+      {% elif payment.status == 'pending' %}
+      <button onclick="location.reload()" 
+              class="flex-1 px-6 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 font-medium">
+        Actualiser le statut
+      </button>
+      {% else %}
+      <a href="{{ url_for('payments.initiate_payment', course_id=payment.course_id) }}" 
+         class="flex-1 px-6 py-3 bg-brand-blue text-white rounded-lg hover:bg-blue-700 font-medium">
+        Réessayer le paiement
+      </a>
+      {% endif %}
+      <a href="{{ url_for('main.course_detail', course_id=payment.course_id) }}" 
+         class="px-6 py-3 border rounded-lg hover:bg-gray-50 font-medium">
+        Retour au cours
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

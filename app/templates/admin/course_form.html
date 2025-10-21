@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-10">
+  <h1 class="text-2xl font-bold mb-4">{{ 'Modifier' if course else 'Nouveau' }} cours</h1>
+  <form method="POST" enctype="multipart/form-data" class="rounded-xl border bg-white p-6 space-y-4">
+    {{ form.hidden_tag() }}
+    <div>{{ form.title.label(class='block text-sm font-medium') }}{{ form.title(class='w-full rounded border-gray-300') }}</div>
+    <div>{{ form.description.label(class='block text-sm font-medium') }}{{ form.description(class='w-full rounded border-gray-300') }}</div>
+    <div>{{ form.price.label(class='block text-sm font-medium') }}{{ form.price(class='w-full rounded border-gray-300') }}</div>
+    <div>{{ form.category.label(class='block text-sm font-medium') }}{{ form.category(class='w-full rounded border-gray-300') }}</div>
+    <div>{{ form.image.label(class='block text-sm font-medium') }}{{ form.image(class='w-full') }}</div>
+    <label class="inline-flex items-center gap-2">{{ form.is_published() }} Publier</label>
+    {{ form.submit(class='px-4 py-2 rounded bg-brand-blue text-white') }}
+  </form>
+</div>
+{% endblock %}

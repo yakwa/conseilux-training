@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-6 sm:py-10">
+  <h1 class="text-xl sm:text-2xl font-bold mb-4">{{ 'Modifier' if document else 'Nouveau' }} Document</h1>
+  <a href="{{ url_for('admin.lesson_documents', lesson_id=lesson.id) }}" class="text-sm text-blue-600 hover:underline mb-4 inline-block">← Retour aux documents</a>
+  
+  <form method="POST" enctype="multipart/form-data" class="rounded-xl border bg-white p-4 sm:p-6 space-y-4">
+    {{ form.hidden_tag() }}
+    
+    <div>
+      {{ form.title.label(class='block text-sm font-medium mb-1') }}
+      {{ form.title(class='w-full rounded border-gray-300 px-3 py-2') }}
+      {% if form.title.errors %}
+        <p class="text-red-600 text-sm mt-1">{{ form.title.errors[0] }}</p>
+      {% endif %}
+    </div>
+    
+    <div>
+      {{ form.description.label(class='block text-sm font-medium mb-1') }}
+      {{ form.description(class='w-full rounded border-gray-300 px-3 py-2', rows=4) }}
+    </div>
+    
+    <div>
+      {{ form.document_file.label(class='block text-sm font-medium mb-1') }}
+      {{ form.document_file(class='w-full') }}
+      {% if document and document.file_path %}
+        <p class="text-sm text-gray-600 mt-1">Fichier actuel: {{ document.file_path.split('/')[-1] }}</p>
+      {% endif %}
+      {% if form.document_file.errors %}
+        <p class="text-red-600 text-sm mt-1">{{ form.document_file.errors[0] }}</p>
+      {% endif %}
+    </div>
+    
+    <div>
+      {{ form.order.label(class='block text-sm font-medium mb-1') }}
+      {{ form.order(class='w-full rounded border-gray-300 px-3 py-2') }}
+      {% if form.order.errors %}
+        <p class="text-red-600 text-sm mt-1">{{ form.order.errors[0] }}</p>
+      {% endif %}
+    </div>
+    
+    {{ form.submit(class='w-full sm:w-auto px-4 py-2 rounded bg-brand-blue text-white hover:bg-blue-700') }}
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'admin/base.html' %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <!-- Stats Cards -->
+  <div class="grid md:grid-cols-3 gap-6">
+    <div class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 p-6 shadow-lg hover:shadow-xl transition-all">
+      <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
+      <div class="relative">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+            <i class="fas fa-users text-white text-xl"></i>
+          </div>
+          <div class="text-white/80 text-sm font-medium">+12%</div>
+        </div>
+        <div class="text-white/90 text-sm font-medium mb-1">Utilisateurs</div>
+        <div class="text-white text-4xl font-bold">{{ stats.total_users }}</div>
+      </div>
+    </div>
+    <div class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 p-6 shadow-lg hover:shadow-xl transition-all">
+      <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
+      <div class="relative">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+            <i class="fas fa-book text-white text-xl"></i>
+          </div>
+          <div class="text-white/80 text-sm font-medium">+8%</div>
+        </div>
+        <div class="text-white/90 text-sm font-medium mb-1">Cours</div>
+        <div class="text-white text-4xl font-bold">{{ stats.total_courses }}</div>
+      </div>
+    </div>
+    <div class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-green-500 to-green-600 p-6 shadow-lg hover:shadow-xl transition-all">
+      <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
+      <div class="relative">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+            <i class="fas fa-user-graduate text-white text-xl"></i>
+          </div>
+          <div class="text-white/80 text-sm font-medium">+24%</div>
+        </div>
+        <div class="text-white/90 text-sm font-medium mb-1">Inscriptions</div>
+        <div class="text-white text-4xl font-bold">{{ stats.total_enrollments }}</div>
+      </div>
+    </div>
+  </div>
+  <!-- Recent Users -->
+  <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
+            <i class="fas fa-user-plus text-blue-600"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-gray-900">Nouveaux utilisateurs</h2>
+            <p class="text-sm text-gray-500">Dernières inscriptions</p>
+          </div>
+        </div>
+        <a href="{{ url_for('admin.users') }}" class="px-4 py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition-all text-sm font-medium">
+          Voir tout
+        </a>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Utilisateur</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Email</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Rôle</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Statut</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          {% for u in stats.recent_users %}
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-orange-500 flex items-center justify-center">
+                  <span class="text-white font-bold text-sm">{{ u.username[0].upper() }}</span>
+                </div>
+                <div>
+                  <div class="font-medium text-gray-900">{{ u.username }}</div>
+                  <div class="text-xs text-gray-500">Membre depuis {{ u.created_at.strftime('%d/%m/%Y') if u.created_at else 'N/A' }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-sm text-gray-700">{{ u.email }}</td>
+            <td class="px-6 py-4">
+              {% if u.is_admin %}
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-medium">
+                <i class="fas fa-crown"></i>
+                Administrateur
+              </span>
+              {% else %}
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-medium">
+                <i class="fas fa-user"></i>
+                Utilisateur
+              </span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-4">
+              {% if u.active %}
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
+                <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                Actif
+              </span>
+              {% else %}
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-medium">
+                <div class="w-1.5 h-1.5 rounded-full bg-red-500"></div>
+                Inactif
+              </span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

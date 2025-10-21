@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-6xl px-4 py-6 sm:py-10">
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold">Questions - {{ quiz.title }}</h1>
+      <a href="{{ url_for('admin.lesson_quizzes', lesson_id=quiz.lesson_id) }}" class="text-sm text-blue-600 hover:underline">← Retour aux quiz</a>
+    </div>
+    <a href="{{ url_for('admin.new_question', quiz_id=quiz.id) }}" class="w-full sm:w-auto px-4 py-2 rounded bg-brand-blue text-white hover:bg-blue-700 text-center">
+      Nouvelle Question
+    </a>
+  </div>
+  
+  <div class="bg-white rounded-xl border overflow-x-auto">
+    {% if questions %}
+    <table class="w-full min-w-[600px]">
+      <thead class="bg-gray-50 border-b">
+        <tr>
+          <th class="px-4 py-3 text-left text-sm font-medium">Ordre</th>
+          <th class="px-4 py-3 text-left text-sm font-medium">Question</th>
+          <th class="px-4 py-3 text-left text-sm font-medium">Type</th>
+          <th class="px-4 py-3 text-left text-sm font-medium">Options</th>
+          <th class="px-4 py-3 text-right text-sm font-medium">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {% for q in questions %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 text-sm">{{ q.order }}</td>
+          <td class="px-4 py-3 text-sm">{{ q.question_text[:80] }}{{ '...' if q.question_text|length > 80 else '' }}</td>
+          <td class="px-4 py-3 text-sm">{{ 'Choix multiple' if q.question_type == 'multiple_choice' else 'Vrai/Faux' }}</td>
+          <td class="px-4 py-3 text-sm">{{ q.options|length }}</td>
+          <td class="px-4 py-3 text-sm text-right space-x-2">
+            <a href="{{ url_for('admin.edit_question_options', question_id=q.id) }}" class="text-purple-600 hover:underline">Options</a>
+            <a href="{{ url_for('admin.edit_question', question_id=q.id) }}" class="text-blue-600 hover:underline">Modifier</a>
+            <form method="POST" action="{{ url_for('admin.delete_question', question_id=q.id) }}" class="inline" onsubmit="return confirm('Supprimer cette question ?');">
+              <button type="submit" class="text-red-600 hover:underline">Supprimer</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center text-gray-500">
+      Aucune question. Ajoutez-en une pour commencer.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

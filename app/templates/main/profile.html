@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-10">
+  <h1 class="text-3xl font-bold mb-6">Mon profil</h1>
+  <div class="rounded-xl border bg-white p-6">
+    <div class="text-gray-700">Username: <b>{{ current_user.username }}</b></div>
+    <div class="text-gray-700">Email: <b>{{ current_user.email }}</b></div>
+    <div class="text-gray-700">Rôle: <b>{{ 'Admin' if current_user.is_admin else 'Étudiant' }}</b></div>
+  </div>
+</div>
+{% endblock %}

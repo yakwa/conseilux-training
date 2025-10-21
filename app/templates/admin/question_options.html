@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mx-auto max-w-3xl px-4 py-6 sm:py-10">
+  <h1 class="text-xl sm:text-2xl font-bold mb-4">Options - {{ question.question_text[:50] }}...</h1>
+  <a href="{{ url_for('admin.quiz_questions', quiz_id=question.quiz_id) }}" class="text-sm text-blue-600 hover:underline mb-4 inline-block">← Retour aux questions</a>
+  
+  <form method="POST" class="rounded-xl border bg-white p-4 sm:p-6 space-y-4">
+    <div class="space-y-3" id="options-container">
+      {% if question.options %}
+        {% for option in question.options|sort(attribute='order') %}
+        <div class="flex gap-2 items-start option-row">
+          <input type="text" name="option_text[]" value="{{ option.option_text }}" 
+                 class="flex-1 rounded border-gray-300 px-3 py-2" placeholder="Texte de l'option" required>
+          <label class="flex items-center gap-2 px-3 py-2 border rounded">
+            <input type="checkbox" name="is_correct[]" value="{{ loop.index0 }}" 
+                   {% if option.is_correct %}checked{% endif %} class="rounded">
+            <span class="text-sm whitespace-nowrap">Correcte</span>
+          </label>
+          <button type="button" onclick="removeOption(this)" class="px-3 py-2 text-red-600 hover:bg-red-50 rounded">
+            ✕
+          </button>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="flex gap-2 items-start option-row">
+          <input type="text" name="option_text[]" class="flex-1 rounded border-gray-300 px-3 py-2" placeholder="Texte de l'option" required>
+          <label class="flex items-center gap-2 px-3 py-2 border rounded">
+            <input type="checkbox" name="is_correct[]" value="0" class="rounded">
+            <span class="text-sm whitespace-nowrap">Correcte</span>
+          </label>
+          <button type="button" onclick="removeOption(this)" class="px-3 py-2 text-red-600 hover:bg-red-50 rounded">
+            ✕
+          </button>
+        </div>
+      {% endif %}
+    </div>
+    
+    <button type="button" onclick="addOption()" class="w-full sm:w-auto px-4 py-2 rounded border border-gray-300 hover:bg-gray-50">
+      + Ajouter une option
+    </button>
+    
+    <div class="pt-4 border-t">
+      <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded bg-brand-blue text-white hover:bg-blue-700">
+        Enregistrer les options
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+let optionIndex = {{ question.options|length if question.options else 1 }};
+
+function addOption() {
+  const container = document.getElementById('options-container');
+  const div = document.createElement('div');
+  div.className = 'flex gap-2 items-start option-row';
+  div.innerHTML = `
+    <input type="text" name="option_text[]" class="flex-1 rounded border-gray-300 px-3 py-2" placeholder="Texte de l'option" required>
+    <label class="flex items-center gap-2 px-3 py-2 border rounded">
+      <input type="checkbox" name="is_correct[]" value="${optionIndex}" class="rounded">
+      <span class="text-sm whitespace-nowrap">Correcte</span>
+    </label>
+    <button type="button" onclick="removeOption(this)" class="px-3 py-2 text-red-600 hover:bg-red-50 rounded">
+      ✕
+    </button>
+  `;
+  container.appendChild(div);
+  optionIndex++;
+}
+
+function removeOption(btn) {
+  const container = document.getElementById('options-container');
+  if (container.children.length > 1) {
+    btn.closest('.option-row').remove();
+  } else {
+    alert('Il faut au moins une option!');
+  }
+}
+</script>
+{% endblock %}

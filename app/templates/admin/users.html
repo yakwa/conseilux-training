@@ -1,0 +1,28 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+  <h1 class="text-2xl font-bold mb-4">Utilisateurs</h1>
+  <div class="overflow-x-auto rounded-xl border bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-4 py-2 text-left">Nom</th>
+          <th class="px-4 py-2 text-left">Email</th>
+          <th class="px-4 py-2 text-left">Admin</th>
+          <th class="px-4 py-2"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr class="border-t">
+          <td class="px-4 py-2">{{ u.username }}</td>
+          <td class="px-4 py-2">{{ u.email }}</td>
+          <td class="px-4 py-2">{{ 'Oui' if u.is_admin else 'Non' }}</td>
+          <td class="px-4 py-2 text-right"><a href="{{ url_for('admin.edit_user', user_id=u.id) }}" class="px-3 py-1 rounded border">Modifier</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
